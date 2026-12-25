@@ -51,6 +51,8 @@
 .bsp .row{display:flex;align-items:center;gap:8px;padding:11px 0;border-top:1px solid #f4ece4}
 .bsp .row span{flex:1;font-size:13px;color:#8a7a6c}
 .bsp .row b{font-size:14.5px;text-align:right}
+.bsp .cardpay{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;background:#fff;border-radius:18px;text-decoration:none;color:#1d1a17;box-shadow:0 1px 2px rgba(60,30,0,.06),0 8px 24px rgba(60,30,0,.06);border:1px solid #efe6dd}
+.bsp .cardpay:active{transform:scale(.98)}
 .bsp .foot{margin:22px 10px 0;text-align:center;font-size:12px;line-height:1.6;color:#a39486}
 </style></head><body>
 <div class="bsp">
@@ -65,7 +67,7 @@
     </div>
     <div class="hero-title">Complete your payment</div>
     <div class="amount" id="amountBox" hidden></div>
-    <div class="secure"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg> Secure UPI payment · Paid directly to BongSphere</div>
+    <div class="secure"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg> Secure payment · Paid directly to BongSphere</div>
   </div>
 
   <div class="sheet">
@@ -79,6 +81,8 @@
     <a class="other" id="anyBtn" href="#">Pay with any other UPI app</a>
     <p class="warn" id="pcWarn" hidden>Open this page on your phone to pay with an app, or scan the QR code below.</p>
 
+    <div class="label" style="margin-top:22px">Pay by card</div>
+    <a class="cardpay" href="https://razorpay.me/@bongsphere" target="_blank" rel="noopener"><span class="ic" style="background:linear-gradient(135deg,#3395ff,#072654)"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5V8H3V6.5ZM3 10h18v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5V10Zm3 5v1.5h5V15H6Z"/></svg></span><span class="txt"><b>Debit / Credit card</b><small>Secure payment through Razorpay</small></span><span class="arr">›</span></a>
     <div class="steps">
       <div class="step"><span>1</span>Choose your app</div>
       <div class="line"></div>
