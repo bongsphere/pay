@@ -69,6 +69,12 @@
 .bsp .cardpay{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;background:#fff;border-radius:18px;text-decoration:none;color:#1d1a17;box-shadow:0 1px 2px rgba(60,30,0,.06),0 8px 24px rgba(60,30,0,.06);border:1px solid #efe6dd}
 .bsp .cardpay:active{transform:scale(.98)}
 .bsp .foot{margin:22px 10px 0;text-align:center;font-size:12px;line-height:1.6;color:#a39486}
+.bsp .na{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(40,20,5,.5)}
+.bsp .na[hidden]{display:none}
+.bsp .na-box{width:100%;max-width:340px;padding:24px 20px 20px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 20px 50px rgba(60,30,0,.3)}
+.bsp .na-box b{display:block;font-size:18px;line-height:1.3}
+.bsp .na-box p{margin:10px 0 18px;font-size:14.5px;line-height:1.5;color:#6f6257}
+.bsp .na-box button{width:100%;padding:13px;border:0;border-radius:14px;background:#c9501c;color:#fff;font:700 15.5px/1.2 inherit;font-family:inherit;cursor:pointer}
 </style></head><body>
 <div class="bsp">
   <div class="hero">
@@ -77,7 +83,7 @@
       <img class="logo" src="https://storeassets.im-cdn.com/media-manager/bongsphere/UB7Yluv0TCy51lCc3mK9_Logo_0x0_webp.png" alt="BongSphere logo" width="62" height="62">
       <div>
         <div class="name">BongSphere</div>
-        <div class="tag">Ethnic wear</div>
+        <div class="tag">Your Fashion Partner</div>
       </div>
     </div>
     <div class="hero-title">Complete your payment</div>
@@ -129,6 +135,9 @@
 
     <div class="foot">Payments go straight to BongSphere's SBI account.<br>This page never asks for your PIN or stores your details.</div>
   </div>
+  <div class="na" id="naBox" role="alertdialog" aria-modal="true" aria-labelledby="naTitle" aria-describedby="naText" hidden>
+    <div class="na-box"><b id="naTitle"></b><p id="naText">Please choose another app, or scan the QR code to pay.</p><button type="button" id="naOk">OK</button></div>
+  </div>
 </div>
 <script>
 (function () {
@@ -149,16 +158,31 @@
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  function intent(pkg) {
+  var names = { gpBtn: "Google Pay", ppBtn: "PhonePe", ptBtn: "Paytm", crBtn: "CRED", waBtn: "WhatsApp" };
+  var naBox = document.getElementById("naBox"), naTimer = 0;
+  function showMissing(id) {
+    // On iPhone the WhatsApp button uses the general UPI link, so it can open any UPI app
+    document.getElementById("naTitle").textContent = (id === "waBtn" && isIOS) ?
+      "No UPI app is installed in your phone" : names[id] + " is not installed in your phone";
+    naBox.hidden = false;
+    document.getElementById("naOk").focus();
+  }
+  function hideMissing() { clearTimeout(naTimer); naBox.hidden = true; }
+  document.getElementById("naOk").addEventListener("click", hideMissing);
+  // Android sends the buyer back here with ?noapp=... when the app is missing
+  function backHere(id) {
+    return location.origin + location.pathname + "?" + (am ? "pay=" + encodeURIComponent(am) + "&" : "") + "noapp=" + id;
+  }
+  function intent(pkg, id) {
     return "intent://pay?" + base + "#Intent;scheme=upi;package=" + pkg +
-      ";S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=" + pkg) + ";end";
+      ";S.browser_fallback_url=" + encodeURIComponent(backHere(id)) + ";end";
   }
   var links = isAndroid ? {
-    gpBtn: intent("com.google.android.apps.nbu.paisa.user"),
-    ppBtn: intent("com.phonepe.app"),
-    ptBtn: intent("net.one97.paytm"),
-    crBtn: intent("com.dreamplug.androidapp"),
-    waBtn: intent("com.whatsapp")
+    gpBtn: intent("com.google.android.apps.nbu.paisa.user", "gpBtn"),
+    ppBtn: intent("com.phonepe.app", "ppBtn"),
+    ptBtn: intent("net.one97.paytm", "ptBtn"),
+    crBtn: intent("com.dreamplug.androidapp", "crBtn"),
+    waBtn: intent("com.whatsapp", "waBtn")
   } : {
     gpBtn: "gpay://upi/pay?" + base,
     ppBtn: "phonepe://pay?" + base,
@@ -167,6 +191,23 @@
     waBtn: "upi://pay?" + base
   };
   Object.keys(links).forEach(function (id) { document.getElementById(id).href = links[id]; });
+  var noapp = qs.get("noapp");
+  if (noapp && names.hasOwnProperty(noapp)) {
+    showMissing(noapp);
+    qs.delete("noapp");
+    history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : ""));
+  }
+  if (isIOS) {
+    // Safari cannot tell us if an app exists: if the page is still open after a moment, the app did not open
+    Object.keys(links).forEach(function (id) {
+      document.getElementById(id).addEventListener("click", function () {
+        hideMissing();
+        naTimer = setTimeout(function () { if (!document.hidden) showMissing(id); }, 2500);
+      });
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) hideMissing(); });
+    window.addEventListener("pagehide", hideMissing);
+  }
   if (!isAndroid && !isIOS) document.getElementById("pcWarn").hidden = false;
   [].forEach.call(document.querySelectorAll(".bsp button.copy"), function (b) {
     b.addEventListener("click", function () {
