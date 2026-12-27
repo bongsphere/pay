@@ -40,7 +40,8 @@
 .bsp .txt b{font-size:17px;font-weight:700}
 .bsp .txt small{font-size:12.5px;color:#9a8b7e;margin-top:1px}
 .bsp .arr{font-size:28px;line-height:1;color:#e46c14;font-weight:300}
-.bsp .other{display:block;margin-top:12px;text-align:center;padding:14px;border-radius:16px;border:1.5px dashed #e9b88f;color:#c85d14;font-weight:650;font-size:15px;text-decoration:none;background:rgba(255,255,255,.5)}
+.bsp img.logo-ic{display:block;object-fit:cover;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bsp img.logo-ic.light{border:1px solid #ececec}
 .bsp .warn{margin:12px 4px 0;padding:10px 12px;border-radius:12px;background:#fff3e6;color:#9a4a0c;font-size:13.5px;text-align:center}
 .bsp .steps{display:flex;align-items:center;margin:24px 2px 6px}
 .bsp .step{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#6f6257;text-align:center;width:80px}
@@ -87,12 +88,12 @@
   <div class="sheet">
     <div class="label">Pay with your UPI app</div>
     <div class="apps">
-      <a class="app" id="gpBtn" href="#"><span class="ic" style="background:linear-gradient(135deg,#4285f4,#34a853)">G</span><span class="txt"><b>Google Pay</b><small>Tap to open</small></span><span class="arr">›</span></a>
-      <a class="app" id="ppBtn" href="#"><span class="ic" style="background:linear-gradient(135deg,#6f2dbd,#5f259f)">P</span><span class="txt"><b>PhonePe</b><small>Tap to open</small></span><span class="arr">›</span></a>
-      <a class="app" id="ptBtn" href="#"><span class="ic" style="background:linear-gradient(135deg,#00baf2,#012b72)">P</span><span class="txt"><b>Paytm</b><small>Tap to open</small></span><span class="arr">›</span></a>
-      <a class="app" id="crBtn" href="#"><span class="ic" style="background:linear-gradient(135deg,#3a3a3a,#000)">C</span><span class="txt"><b>CRED</b><small>Tap to open</small></span><span class="arr">›</span></a>
+      <a class="app" id="gpBtn" href="#"><img class="ic logo-ic light" src="icons/gpay.png" alt="" width="46" height="46"><span class="txt"><b>Google Pay</b><small>Tap to open</small></span><span class="arr">›</span></a>
+      <a class="app" id="ppBtn" href="#"><img class="ic logo-ic" src="icons/phonepe.png" alt="" width="46" height="46"><span class="txt"><b>PhonePe</b><small>Tap to open</small></span><span class="arr">›</span></a>
+      <a class="app" id="ptBtn" href="#"><img class="ic logo-ic" src="icons/paytm.png" alt="" width="46" height="46"><span class="txt"><b>Paytm</b><small>Tap to open</small></span><span class="arr">›</span></a>
+      <a class="app" id="crBtn" href="#"><img class="ic logo-ic" src="icons/cred.png" alt="" width="46" height="46"><span class="txt"><b>CRED</b><small>Tap to open</small></span><span class="arr">›</span></a>
+      <a class="app" id="waBtn" href="#"><img class="ic logo-ic" src="icons/whatsapp.png" alt="" width="46" height="46"><span class="txt"><b>WhatsApp</b><small>Tap to open</small></span><span class="arr">›</span></a>
     </div>
-    <a class="other" id="anyBtn" href="#">Pay with any other UPI app</a>
     <p class="warn" id="pcWarn" hidden>Open this page on your phone to pay with an app, or scan the QR code below.</p>
 
     <div class="label" style="margin-top:22px">Pay by card</div>
@@ -156,15 +157,16 @@
     gpBtn: intent("com.google.android.apps.nbu.paisa.user"),
     ppBtn: intent("com.phonepe.app"),
     ptBtn: intent("net.one97.paytm"),
-    crBtn: intent("com.dreamplug.androidapp")
+    crBtn: intent("com.dreamplug.androidapp"),
+    waBtn: intent("com.whatsapp")
   } : {
     gpBtn: "gpay://upi/pay?" + base,
     ppBtn: "phonepe://pay?" + base,
     ptBtn: "paytmmp://pay?" + base,
-    crBtn: "credpay://upi/pay?" + base
+    crBtn: "credpay://upi/pay?" + base,
+    waBtn: "upi://pay?" + base
   };
   Object.keys(links).forEach(function (id) { document.getElementById(id).href = links[id]; });
-  document.getElementById("anyBtn").href = "upi://pay?" + base;
   if (!isAndroid && !isIOS) document.getElementById("pcWarn").hidden = false;
   [].forEach.call(document.querySelectorAll(".bsp button.copy"), function (b) {
     b.addEventListener("click", function () {
