@@ -197,17 +197,6 @@
     qs.delete("noapp");
     history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : ""));
   }
-  if (isIOS) {
-    // Safari cannot tell us if an app exists: if the page is still open after a moment, the app did not open
-    Object.keys(links).forEach(function (id) {
-      document.getElementById(id).addEventListener("click", function () {
-        hideMissing();
-        naTimer = setTimeout(function () { if (!document.hidden) showMissing(id); }, 2500);
-      });
-    });
-    document.addEventListener("visibilitychange", function () { if (document.hidden) hideMissing(); });
-    window.addEventListener("pagehide", hideMissing);
-  }
   if (!isAndroid && !isIOS) document.getElementById("pcWarn").hidden = false;
   [].forEach.call(document.querySelectorAll(".bsp button.copy"), function (b) {
     b.addEventListener("click", function () {
