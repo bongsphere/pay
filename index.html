@@ -155,6 +155,13 @@
     box.appendChild(s);
     document.getElementById("stepAmt").textContent = "Check amount";
   }
+  // Order number from the order app's link: goes into the UPI payment note, so the payment matches its order
+  var ord = qs.get("order");
+  if (ord && /^\d{1,7}$/.test(ord)) {
+    base += "&tn=" + encodeURIComponent("BongSphere order " + ord);
+    var ob = document.getElementById("amountBox");
+    if (!ob.hidden) { var o = document.createElement("small"); o.textContent = "Order #" + ord; ob.appendChild(o); }
+  } else { ord = ""; }
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -171,7 +178,7 @@
   document.getElementById("naOk").addEventListener("click", hideMissing);
   // Android sends the buyer back here with ?noapp=... when the app is missing
   function backHere(id) {
-    return location.origin + location.pathname + "?" + (am ? "pay=" + encodeURIComponent(am) + "&" : "") + "noapp=" + id;
+    return location.origin + location.pathname + "?" + (am ? "pay=" + encodeURIComponent(am) + "&" : "") + (ord ? "order=" + ord + "&" : "") + "noapp=" + id;
   }
   function intent(pkg, id) {
     return "intent://pay?" + base + "#Intent;scheme=upi;package=" + pkg +
