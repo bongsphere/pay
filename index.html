@@ -68,6 +68,7 @@
 .bsp .row b{font-size:14.5px;text-align:right}
 .bsp .cardpay{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;background:#fff;border-radius:18px;text-decoration:none;color:#1d1a17;box-shadow:0 1px 2px rgba(60,30,0,.06),0 8px 24px rgba(60,30,0,.06);border:1px solid #efe6dd}
 .bsp .cardpay:active{transform:scale(.98)}
+.bsp .cardnote{margin:8px 4px 0;font-size:13px;color:#6f6257}.bsp .cardnote b{color:#1d1a17}
 .bsp .foot{margin:22px 10px 0;text-align:center;font-size:12px;line-height:1.6;color:#a39486}
 .bsp .na{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(40,20,5,.5)}
 .bsp .na[hidden]{display:none}
@@ -103,7 +104,8 @@
     <p class="warn" id="pcWarn" hidden>Open this page on your phone to pay with an app, or scan the QR code below.</p>
 
     <div class="label" style="margin-top:22px">Pay by card</div>
-    <a class="cardpay" href="https://razorpay.me/@bongsphere" target="_blank" rel="noopener"><span class="ic" style="background:linear-gradient(135deg,#3395ff,#072654)"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5V8H3V6.5ZM3 10h18v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5V10Zm3 5v1.5h5V15H6Z"/></svg></span><span class="txt"><b>Debit / Credit card</b><small>Secure payment through Razorpay</small></span><span class="arr">›</span></a>
+    <a class="cardpay" id="cardBtn" href="https://razorpay.me/@bongsphere" target="_blank" rel="noopener"><span class="ic" style="background:linear-gradient(135deg,#3395ff,#072654)"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5V8H3V6.5ZM3 10h18v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5V10Zm3 5v1.5h5V15H6Z"/></svg></span><span class="txt"><b>Debit / Credit card</b><small>Secure payment through Razorpay</small></span><span class="arr">›</span></a>
+    <p class="cardnote" id="cardNote" hidden></p>
     <div class="steps">
       <div class="step"><span>1</span>Choose your app</div>
       <div class="line"></div>
@@ -149,7 +151,7 @@
     base += "&am=" + am;
     var box = document.getElementById("amountBox");
     box.hidden = false;
-    box.textContent = "\u20b9" + am.replace(/\.00$/, "");
+    box.textContent = "\u20b9" + Number(am).toLocaleString("en-IN", { maximumFractionDigits: 2 });
     var s = document.createElement("small");
     s.textContent = "Amount to pay";
     box.appendChild(s);
@@ -162,6 +164,16 @@
     var ob = document.getElementById("amountBox");
     if (!ob.hidden) { var o = document.createElement("small"); o.textContent = "Order #" + ord; ob.appendChild(o); }
   } else { ord = ""; }
+  // Card: Razorpay's page can't be given the amount, so tell the buyer exactly what to type and what to send us
+  if (!document.getElementById("amountBox").hidden) {
+    var cn = document.getElementById("cardNote");
+    cn.textContent = "";
+    cn.append("On the card page, type ");
+    var b1 = document.createElement("b"); b1.textContent = "\u20b9" + Number(am).toLocaleString("en-IN", { maximumFractionDigits: 2 }); cn.append(b1);
+    cn.append(ord ? ", then send us the payment screenshot on WhatsApp with " : ", then send us the payment screenshot on WhatsApp.");
+    if (ord) { var b2 = document.createElement("b"); b2.textContent = "order #" + ord; cn.append(b2, "."); }
+    cn.hidden = false;
+  }
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
